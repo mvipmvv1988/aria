@@ -1,6 +1,6 @@
 ---
 name: wcag-measured
-description: Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes - contrast ratios computed from the colours actually painted, target sizes from real geometry, accessible names resolved the way a screen reader resolves them. Use this skill whenever accessibility, a11y, WCAG, contrast, colour contrast, alt text, labels, focus, tap targets or screen readers come up, whenever a page or component is built or restyled and someone is about to say it is accessible, before shipping a design system or a theme, and when a dark mode or a brand colour needs checking. An agent that answers from memory gets the large-text threshold wrong, misses that a gradient background cannot be measured at all, and reports a confident pass it never computed.
+description: Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes - contrast ratios computed from the colours actually painted, target sizes from real geometry, and a check that every control has an accessible name at all. Use this skill whenever accessibility, a11y, WCAG, contrast, colour contrast, alt text, labels, focus, tap targets or screen readers come up, whenever a page or component is built or restyled and someone is about to say it is accessible, before shipping a design system or a theme, and when a dark mode or a brand colour needs checking. An agent that answers from memory gets the large-text threshold wrong, misses that a gradient background cannot be measured at all, and reports a confident pass it never computed.
 ---
 
 # WCAG 2.2 AA, measured
@@ -16,22 +16,31 @@ computes the numbers.
 
 ## Use it
 
+Needs `pip install playwright` and `python -m playwright install chromium`.
+Run it from the folder that holds `audit.py`, with the files it came with
+beside it.
+
 ```
 python audit.py https://example.com
-python audit.py page.html --width 390      a phone viewport
-python audit.py https://example.com --dark prefers-color-scheme: dark
-python audit.py https://example.com --json machine readable
+python audit.py page.html --width 390        # a phone viewport
+python audit.py https://example.com --dark   # measure prefers-color-scheme: dark
+python audit.py https://example.com --json   # the same findings as JSON
 ```
 
-Exits non-zero when something fails, so it drops into a build step.
-Needs `pip install playwright` and `python -m playwright install chromium`.
+Every mode exits non-zero when something fails, `--json` included, so it drops
+into a build step.
 `python audit.py --selftest` builds a page whose ratios are known and checks the
 measurements against them.
 
 ## The three answers, not two
 
-Every piece of text comes back **pass**, **fail**, or **not measurable**. That
-third answer is the one other tools skip, and it is the one that matters most.
+Every piece of text comes back **pass**, **fail**, or **not measurable**.
+
+`axe-core` has the same third answer, which it calls `incomplete`, and it covers
+more rules than this does. Reach for it when the project already runs npm.
+This exists for the other case: one Python file and Playwright, no node
+toolchain, a report written to be read by a person rather than parsed, and the
+unmeasurable text printed in full instead of filed away.
 
 `getComputedStyle` reports a gradient or a photograph as `backgroundImage`, with
 `backgroundColor` still `transparent`. Walk past it looking for a colour and you
@@ -39,7 +48,10 @@ reach some ancestor's white, then compute a confident `1:1` against text that is
 perfectly readable on the gradient in front of it. On a real page this produced
 sixteen invented failures before it was fixed.
 
-So the walk stops at the first painted image and says so. Text over a gradient,
+So the walk up the ancestors stops at the first element that declares a
+background image and says so. Declared, not painted: a `url()` that 404s or a
+gradient of nothing also stops it, which costs a "not measurable" where a
+measurement was possible. Text over a gradient,
 a photograph or a video needs a person to look at it. Reporting a failure you
 cannot see is the same mistake as reporting a pass you never computed.
 
@@ -67,16 +79,20 @@ Three details that are routinely got wrong:
 ## What it checks, and what it refuses to guess
 
 Measured: text contrast against the resolved background including alpha
-compositing; target size against 24x24 with the inline-in-a-sentence exception
-honoured; accessible names resolved through `aria-label`, `aria-labelledby`,
-`label[for]`, a wrapping `<label>`, `title`, button value and child `img[alt]`;
-heading levels that skip; `lang`, `<title>`, `h1` count, landmarks.
+compositing; target size against 24x24, with 2.5.8's inline exception honoured,
+so a link sitting inside a sentence is not flagged; whether a control has a name
+at all, from `aria-label`, `aria-labelledby`, `label[for]`, a wrapping `<label>`,
+`title`, button value or child `img[alt]`; heading levels that skip; `lang`,
+`<title>`, `h1` count, landmarks.
 
-Deliberately not checked, because no tool can: whether alt text describes the
-right thing, whether the focus order follows the visual order, whether an error
-message tells the user what to do, whether a colour alone carries meaning,
+The name check is presence, not resolution: it does not compute the string a
+screen reader would announce, and it counts an empty `<label>` as a name.
+`axe-core` implements the full ACCNAME algorithm if you need it.
+
+Not checked here, because the judgement is semantic: whether alt text describes
+the right thing, whether the focus order follows the visual order, whether an
+error message tells the user what to do, whether a colour alone carries meaning,
 whether animation respects `prefers-reduced-motion` in a way that matters.
-An audit that stays silent on these is not a passing audit. Say so.
 
 ## Check both schemes and both widths
 
@@ -93,6 +109,7 @@ comfortable at desktop width often collapse under 24px once a flex row wraps.
 |---|---|
 | audit.py | runs the browser, prints the report, exits non-zero on failures |
 | probe.js | the measurement, running inside the page |
+| pack.py | builds the single-file zip for a marketplace; not part of a run |
 
 ## Limits worth stating to whoever asked
 

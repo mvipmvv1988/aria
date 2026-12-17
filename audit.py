@@ -48,6 +48,16 @@ def run(url, width=1280, height=900, dark=False, wait=1200):
     return data
 
 
+def failures(d):
+    """The number report() would print, without printing anything."""
+    p = d["page"]
+    page_bad = sum(1 for ok in (p["lang"], p["title"], p["h1"] == 1,
+                                p["landmarks"] > 0) if not ok)
+    return (sum(1 for c in d["contrast"] if c["pass"] is False)
+            + len(d["names"]) + len(d["targets"]) + len(d["headings"])
+            + page_bad)
+
+
 def report(d):
     fails = [c for c in d["contrast"] if c["pass"] is False]
     unknown = [c for c in d["contrast"] if c["unknown"]]
@@ -93,7 +103,6 @@ def report(d):
         print(f"  FAIL h{h['from']} -> h{h['to']}  {h['sel']}  \"{h['text']}\"")
 
     p = d["page"]
-    page_bad = []
     print("\nPage level")
     for ok, line in (
         (p["lang"], f"3.1.1 lang attribute: {p['lang'] or 'MISSING on <html>'}"),
@@ -102,11 +111,8 @@ def report(d):
         (p["landmarks"] > 0, f"1.3.1 landmarks: {p['landmarks']}"),
     ):
         print(("  ok   " if ok else "  FAIL ") + line)
-        if not ok:
-            page_bad.append(line)
 
-    total = len(fails) + len(d["names"]) + len(d["targets"]) + \
-        len(d["headings"]) + len(page_bad)
+    total = failures(d)
     print("\n" + "=" * 70)
     print(f"  {total} measured failure(s)." if total else "  Nothing failed.")
     print("\n  Measured, not claimed: colours are read from what the browser"
@@ -162,7 +168,7 @@ def main():
     d = run(url, width=w, height=900, dark="--dark" in a)
     if "--json" in a:
         print(json.dumps(d, ensure_ascii=False, indent=1))
-        return
+        sys.exit(1 if failures(d) else 0)
     sys.exit(1 if report(d) else 0)
 
 

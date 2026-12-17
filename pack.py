@@ -15,7 +15,8 @@ DIST = HERE / "dist"
 TABLE = """| File | What |
 |---|---|
 | audit.py | runs the browser, prints the report, exits non-zero on failures |
-| probe.js | the measurement, running inside the page |"""
+| probe.js | the measurement, running inside the page |
+| pack.py | builds the single-file zip for a marketplace; not part of a run |"""
 
 NEW_TABLE = """| File | What |
 |---|---|
