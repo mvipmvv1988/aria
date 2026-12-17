@@ -1,9 +1,11 @@
 ---
-name: wcag-measured
+name: a11y-proof
 description: Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes - contrast ratios computed from the colours actually painted, target sizes from real geometry, and a check that every control has an accessible name at all. Use this skill whenever accessibility, a11y, WCAG, contrast, colour contrast, alt text, labels, focus, tap targets or screen readers come up, whenever a page or component is built or restyled and someone is about to say it is accessible, before shipping a design system or a theme, and when a dark mode or a brand colour needs checking. An agent that answers from memory gets the large-text threshold wrong, misses that a gradient background cannot be measured at all, and reports a confident pass it never computed.
+version: "0.2"
+license: MIT
 ---
 
-# WCAG 2.2 AA, measured
+# a11y-proof: WCAG 2.2 AA, measured
 
 Ask an agent whether a page meets AA and it will tell you. It will name ratios
 it never computed, call 18px bold text "large" when the threshold is 18.66px,

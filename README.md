@@ -1,6 +1,6 @@
-# WCAG measured
+# a11y-proof
 
-Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes.
+**v0.2** — Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes.
 
 Ask an agent whether a page meets AA and it will tell you. It will name ratios it never computed, call
 18px bold text "large" when the threshold is 18.66px, and declare a pass on text sitting over a
@@ -14,7 +14,7 @@ geometry it **actually laid out**, and computes the numbers.
 **As a Claude skill** — this repository is also an installable skill (`SKILL.md`):
 
 ```
-git clone https://github.com/mvipmvv1988/wcag-measured ~/.claude/skills/wcag-measured
+git clone https://github.com/mvipmvv1988/a11y-proof ~/.claude/skills/a11y-proof
 ```
 
 The agent then measures instead of asserting, and says which things no tool can check rather than

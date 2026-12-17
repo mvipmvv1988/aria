@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build dist/wcag-measured.zip for a marketplace.
+"""Build dist/a11y-proof.zip for a marketplace.
 
 A packaged script is written to a temp file and run on its own, so audit.py
 cannot read a sibling probe.js. This inlines the probe and rewrites the two
@@ -39,13 +39,13 @@ def build():
     assert "probe.js" not in doc, "SKILL.md still names probe.js somewhere else"
 
     DIST.mkdir(exist_ok=True)
-    out = DIST / "wcag-measured.zip"
+    out = DIST / "a11y-proof.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("wcag-measured/SKILL.md", doc)
-        z.writestr("wcag-measured/audit.py", src)
+        z.writestr("a11y-proof/SKILL.md", doc)
+        z.writestr("a11y-proof/audit.py", src)
     print(f"{out}  ({out.stat().st_size // 1024 or 1} KB)")
     for name in ("SKILL.md", "audit.py"):
-        body = zipfile.ZipFile(out).read(f"wcag-measured/{name}").decode("utf-8")
+        body = zipfile.ZipFile(out).read(f"a11y-proof/{name}").decode("utf-8")
         assert "probe.js" not in body, name
 
 
