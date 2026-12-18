@@ -1,4 +1,4 @@
-# a11y-proof
+# aria
 
 **v0.2** — Measure a page against WCAG 2.2 AA in a real browser instead of claiming it passes.
 
@@ -14,7 +14,7 @@ geometry it **actually laid out**, and computes the numbers.
 **As a Claude skill** — this repository is also an installable skill (`SKILL.md`):
 
 ```
-git clone https://github.com/mvipmvv1988/a11y-proof ~/.claude/skills/a11y-proof
+git clone https://github.com/mvipmvv1988/aria ~/.claude/skills/aria
 ```
 
 The agent then measures instead of asserting, and says which things no tool can check rather than
