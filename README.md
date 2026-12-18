@@ -38,16 +38,22 @@ pip install playwright && python -m playwright install chromium
 
 ## Three answers, not two
 
-Every piece of text comes back **pass**, **fail**, or **not measurable**. The third answer is the one
-other tools skip, and it is the one that matters most.
+Every piece of text comes back **pass**, **fail**, or **not measurable**.
+
+`axe-core` has the same third answer, which it calls `incomplete`, and it covers more rules than this
+does — reach for it when the project already runs npm. This exists for the other case: one Python file
+and Playwright, no node toolchain, a report written to be read by a person rather than parsed, and the
+unmeasurable text printed in full instead of filed away.
 
 `getComputedStyle` reports a gradient or a photograph as `backgroundImage`, with `backgroundColor`
 still `transparent`. Walk past it looking for a colour and you reach some ancestor's white, then
 compute a confident `1:1` against text that is perfectly readable on the gradient in front of it. On a
 real page this produced sixteen invented failures before it was fixed.
 
-So the walk stops at the first painted image and says so. Reporting a failure you cannot see is the
-same mistake as reporting a pass you never computed.
+So the walk up the ancestors stops at the first element that **declares** a background image and says
+so. Declared, not painted: a `url()` that 404s also stops it, which costs a "not measurable" where a
+measurement was possible. Reporting a failure you cannot see is the same mistake as reporting a pass
+you never computed.
 
 ## The thresholds, from the standard
 
@@ -70,14 +76,19 @@ Three details routinely got wrong:
 ## What it measures, and what it refuses to guess
 
 Measured: text contrast against the resolved background including alpha compositing; target size
-against 24×24 with the inline-in-a-sentence exception honoured; accessible names resolved through
-`aria-label`, `aria-labelledby`, `label[for]`, a wrapping `<label>`, `title`, button value and child
-`img[alt]`; heading levels that skip; `lang`, `<title>`, `h1` count, landmarks.
+against 24×24, with 2.5.8's inline exception honoured, so a link inside a sentence is not flagged;
+whether a control has a name **at all**, from `aria-label`, `aria-labelledby`, `label[for]`, a wrapping
+`<label>`, `title`, button value or child `img[alt]`; heading levels that skip; `lang`, `<title>`, `h1`
+count, landmarks.
 
-Deliberately not checked, because no tool can: whether alt text describes the right thing, whether
-focus order follows visual order, whether an error message tells the user what to do, whether colour
-alone carries meaning, whether animation respects `prefers-reduced-motion` in a way that matters. An
-audit silent on these is not a passing audit.
+The name check is presence, not resolution: it does not compute the string a screen reader would
+announce, and it counts an empty `<label>` as a name. `axe-core` implements the full ACCNAME algorithm
+if you need it.
+
+Not checked here, because the judgement is semantic: whether alt text describes the right thing,
+whether focus order follows visual order, whether an error message tells the user what to do, whether
+colour alone carries meaning, whether animation respects `prefers-reduced-motion` in a way that
+matters. An audit silent on these is not a passing audit.
 
 ## Run both schemes and both widths
 
@@ -92,6 +103,7 @@ desktop width often collapse under 24px once a flex row wraps.
 | `audit.py` | runs the browser, prints the report, exits non-zero on failures |
 | `probe.js` | the measurement, running inside the page |
 | `SKILL.md` | the skill itself, with the thresholds and the reasoning |
+| `pack.py` | builds the single-file zip for a marketplace; not part of a run |
 
 ## Limits
 
